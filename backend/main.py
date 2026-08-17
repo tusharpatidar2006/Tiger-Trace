@@ -12,6 +12,9 @@ from services.triage_service        import run_triage
 from services.identification_service import identify_tiger
 from services.geospatial_service    import get_tiger_home_ranges, get_territory_overlaps
 from services.alert_service         import run_alert_engine
+from services.wellness_service      import compute_wellness_scores
+from services.narrative_service     import generate_narratives, generate_single_narrative
+from services.prediction_service    import compute_conflict_predictions
 
 # ── Bootstrap ──────────────────────────────────────────────────────────────────
 
@@ -349,4 +352,38 @@ async def upload_hero_video(file: UploadFile = File(...)):
         f.write(contents)
     return {"status": "success", "filename": file.filename, "size_mb": round(len(contents) / (1024 * 1024), 2)}
 
+# ══════════════════════════════════════════════════════════════════════════════
+# UNIQUE FEATURE 1 — TIGER WELLNESS SCORE
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.get("/api/wellness-scores")
+def wellness_scores(db: Session = Depends(get_db)):
+    """Compute a 0-100 wellness health index for every registered tiger."""
+    return compute_wellness_scores(db)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# UNIQUE FEATURE 2 — NARRATIVE INTELLIGENCE REPORTS
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.get("/api/narratives")
+def all_narratives(db: Session = Depends(get_db)):
+    """Generate natural-language intelligence briefs for all tigers."""
+    return generate_narratives(db)
+
+@app.get("/api/narratives/{tiger_id}")
+def single_narrative(tiger_id: str, db: Session = Depends(get_db)):
+    """Generate narrative report for a specific tiger."""
+    report = generate_single_narrative(tiger_id, db)
+    if not report:
+        raise HTTPException(status_code=404, detail="Tiger not found")
+    return report
+
+# ══════════════════════════════════════════════════════════════════════════════
+# UNIQUE FEATURE 3 — CONFLICT PREDICTION ENGINE
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.get("/api/predictions/conflict")
+def conflict_predictions(db: Session = Depends(get_db)):
+    """Predict tiger-human conflict risk zones for the next 7 days."""
+    return compute_conflict_predictions(db)
 

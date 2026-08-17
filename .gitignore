@@ -1,4 +1,4 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 
 .env
@@ -11,3 +11,8 @@ backend/data/images/retained_images/
 
 *.log
 *.h5
+
+venv/
+.venv/
+backend/venv/
+
